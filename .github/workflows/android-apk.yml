@@ -2,7 +2,7 @@ name: Build HD-TV APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -19,18 +19,23 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+          # Avoid the removed legacy "tools" package.
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
 
       - name: Extract HD-TV source
         run: |
+          test -f HD-TV-source.zip
           unzip -q HD-TV-source.zip
           test -d HD_SPORTS_TV
 
@@ -44,3 +49,4 @@ jobs:
           name: HD-TV-debug-apk
           path: HD_SPORTS_TV/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
